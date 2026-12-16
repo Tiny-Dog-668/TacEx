@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TacEx · 成功率排行榜</title><link rel="stylesheet" href="/styles.css"><script src="/shared.js" defer></script><script src="/leaderboard.js" defer></script></head>
+<body>
+<aside class="sidebar"><a class="brand" href="/">T<span>×</span><div>TacEx<small>EXPERIMENT CONSOLE</small></div></a><div class="nav-label">工作空间</div><a class="nav" href="/#current"><span>◉</span> 训练队列</a><a class="nav" href="/evaluations"><span>▷</span> 评测中心</a><a class="nav active" href="/leaderboard"><span>▥</span> 成功率排行榜</a><a class="nav" href="/history"><span>◷</span> 运行记录</a><div class="sidebar-bottom"><span class="live-dot"></span> 本机工作站<small>已有评测自动汇总 · 北京时间</small><small id="connection">正在连接…</small></div></aside>
+<main>
+<header><div><div class="eyebrow">TACEX / EVALUATION RESULTS</div><h1>成功率排行榜<span class="tag">本地</span></h1><p>对齐评测条件，比较不同策略与训练种子。</p></div><div class="header-actions"><a class="secondary page-link" href="/">训练队列 ↗</a><a class="secondary page-link" href="/evaluations">评测中心 ↗</a><a class="secondary page-link" href="/history">运行记录 ↗</a></div></header>
+<section class="panel leaderboard" id="leaderboard">
+  <div class="section-head"><div><h2>环境排名 <span class="count" id="leaderboard-count">—</span></h2><p>同一环境的不同种子放在一起，展开查看各份权重。</p></div><div class="row-actions"><button class="text-button" id="leaderboard-export" title="导出全部筛选结果及环境组统计，不受显示数量限制">导出 CSV</button><button class="secondary" id="leaderboard-refresh">↻ 刷新结果</button></div></div>
+  <div class="leaderboard-filters"><label class="protocol-filter">评测协议<select id="leaderboard-protocol" aria-label="评测协议"></select></label><label>训练种子<select id="leaderboard-seed" aria-label="排行榜训练种子"><option value="all">全部种子</option></select></label><label>训练预算<select id="leaderboard-budget" aria-label="训练预算"></select></label><label>每份权重评测次数<select id="leaderboard-minimum"><option value="1">至少 1 次</option><option value="5">至少 5 次</option></select></label><label>显示环境数<select id="leaderboard-limit" aria-label="排行榜显示环境数"><option value="5">5 个环境</option><option value="10" selected>10 个环境</option><option value="all">全部</option></select></label><label class="search-filter">查找环境<input id="leaderboard-search" type="search" placeholder="输入环境 ID 或方法名称"></label></div>
+  <div class="leaderboard-note" id="leaderboard-note">正在读取已有评测结果…</div>
+  <div class="table-scroll"><table><thead><tr><th>排名</th><th>环境 ID / 权重</th><th>训练配置</th><th>平均成功率</th><th>评测记录</th><th>训练时间</th><th>训练耗时</th><th>详情</th></tr></thead><tbody id="leaderboard-body"></tbody></table></div>
+  <div class="empty" id="leaderboard-empty" hidden>当前筛选条件下没有完整评测。</div>
+  <div class="leaderboard-foot"><span>组内保持相同评测协议、训练预算与环境数；“种子间”与“评测”波动分别统计。</span><span id="leaderboard-updated">—</span></div>
+</section>
+<footer><span>每 30 秒更新 · 相同评测协议内排序 · 耗时近似值已标注</span><span>训练结果与评测结果分别统计</span></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="ranking-details"><div class="dialog-head"><h2>策略评测详情</h2><button class="icon" id="ranking-close" aria-label="关闭">×</button></div><div class="form-body"><h3 id="ranking-name"></h3><div class="details-info" id="ranking-info"></div><div class="code-head"><strong>训练目录与权重</strong><button class="text-button" id="ranking-copy">复制权重路径</button></div><pre id="ranking-paths"></pre><h3 class="ranking-evals-title">完整评测记录</h3><div id="ranking-evaluations"></div><p class="help">统计读取已有日志，未加载或重新运行策略。日期均为北京时间；日志窗口耗时为近似值。</p></div></dialog>
+</body></html>

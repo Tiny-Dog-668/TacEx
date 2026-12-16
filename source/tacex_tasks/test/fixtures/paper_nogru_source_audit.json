@@ -1,0 +1,70 @@
+{
+  "scripts/paper_grasping/evaluate_800.py": {
+    "historical_sha256": "603af67ad7433b9390b92d943fb2a4dcc6fcdde6235d774753c572411b240ecc",
+    "current_sha256": "e20e8ebfc0629cc709219acd3a751ac774e269629c35589c8ce8f948925311b8",
+    "reverse_hunks": [
+      {
+        "current": "            lift_delta_m=cfg.success_lift_delta if cfg.reward_version >= 3 else None,\n            max_episode_steps=episode_steps(cfg.reward_version)),\n        training_xy_bounds=list(cfg.train_xy_bounds))\n    rows, recorder, alpha_recorder, timer = [], None, None, None\n    try:\n        base = raw.unwrapped\n        metadata[\"execution_optimizations\"] = configure_evaluation_performance(\n",
+        "historical": "            lift_delta_m=cfg.success_lift_delta if cfg.reward_version >= 3 else None,\n            max_episode_steps=episode_steps(cfg.reward_version)),\n        training_xy_bounds=list(cfg.train_xy_bounds))\n    rows, recorder, alpha_recorder = [], None, None\n    try:\n        base = raw.unwrapped\n        metadata[\"execution_optimizations\"] = configure_evaluation_performance(\n"
+      },
+      {
+        "current": "            writer.writeheader()\n            step = 0\n            timer = EvaluationTimer(base.device, detailed=args.profile_performance)\n            timer.instrument(base)\n            while app.is_running() and len(rows) < len(schedule):\n                with torch.inference_mode():\n                    with timer.stage(\"policy\"):\n",
+        "historical": "            writer.writeheader()\n            step = 0\n            timer = EvaluationTimer(base.device, detailed=args.profile_performance)\n            while app.is_running() and len(rows) < len(schedule):\n                with torch.inference_mode():\n                    with timer.stage(\"policy\"):\n"
+      },
+      {
+        "current": "            \"error_type\": type(error).__name__, \"error\": str(error), \"traceback\": traceback.format_exc()})\n        raise\n    finally:\n        if timer is not None:\n            timer.close()\n        try:\n            if recorder:\n                recorder.close()\n",
+        "historical": "            \"error_type\": type(error).__name__, \"error\": str(error), \"traceback\": traceback.format_exc()})\n        raise\n    finally:\n        try:\n            if recorder:\n                recorder.close()\n"
+      }
+    ]
+  },
+  "source/tacex/tacex/simulation_approaches/gpu_taxim/sim/taxim_torch.py": {
+    "historical_sha256": "2c6347fd7f6edb6f716a84cd258a277c99f1a93a94aefae1c663ced4bd070b3b",
+    "current_sha256": "8913f098617d3d15182353a658ad6b306962cd9bc7e82e105e76d3de5b9ee659",
+    "reverse_hunks": [
+      {
+        "current": "                + 1\n            ).tolist()\n        cache = getattr(self, \"_evaluation_blur_cache\", None)\n        p = (np.array(kernel_size) - 1) // 2\n        if cache is not None:\n            key = (tuple(np.asarray(sigma).reshape(-1)), tuple(kernel_size),\n                   tuple(img.shape[-2:]), img.dtype, img.device)\n            if key in cache:\n                kernel_ft = cache[key]\n                img_padded = torch.nn.functional.pad(img, (p[0], p[0], p[1], p[1]), mode=\"reflect\")\n                return fast_conv2d_cached(img_padded, kernel_ft, kernel_size[1], kernel_size[0])\n        kernel = self.__get_gaussian_kernel2d(\n            sigma,\n            kernel_size,\n",
+        "historical": "                + 1\n            ).tolist()\n        cache = getattr(self, \"_evaluation_blur_cache\", None)\n        key = (tuple(np.asarray(sigma).reshape(-1)), tuple(kernel_size),\n               tuple(img.shape[-2:]), img.dtype, img.device)\n        p = (np.array(kernel_size) - 1) // 2\n        if cache is not None and key in cache:\n            kernel_ft = cache[key]\n            img_padded = torch.nn.functional.pad(img, (p[0], p[0], p[1], p[1]), mode=\"reflect\")\n            return fast_conv2d_cached(img_padded, kernel_ft, kernel_size[1], kernel_size[0])\n        kernel = self.__get_gaussian_kernel2d(\n            sigma,\n            kernel_size,\n"
+      }
+    ]
+  },
+  "source/tacex_tasks/tacex_tasks/paper_grasping/env.py": {
+    "historical_sha256": "0e48551bd70ab058f65b640bd0a57385483334e1169a5a5c7de0882b05b7094b",
+    "current_sha256": "1a9f62bb7b09662776aa022071a3b8785e2adc2b99097902ef5e5b1af2339470",
+    "reverse_hunks": [
+      {
+        "current": "        if value.ndim != 4 or value.shape[-1] != 3 or not torch.isfinite(value).all():\n            raise ValueError(\"Invalid RGB tensor\")\n        value = value.clamp(0, 1).permute(0, 3, 1, 2).contiguous()\n        if (getattr(self, \"_evaluation_optimizations\", False)\n                and value.shape[-2:] == (height, width)):\n            return value  # Same-size bilinear resize is an exact copy.\n        return F.interpolate(value, (height, width), mode=\"bilinear\", align_corners=False)\n\n    def _touch(self):\n",
+        "historical": "        if value.ndim != 4 or value.shape[-1] != 3 or not torch.isfinite(value).all():\n            raise ValueError(\"Invalid RGB tensor\")\n        value = value.clamp(0, 1).permute(0, 3, 1, 2).contiguous()\n        return F.interpolate(value, (height, width), mode=\"bilinear\", align_corners=False)\n\n    def _touch(self):\n"
+      }
+    ]
+  },
+  "source/tacex_tasks/tacex_tasks/paper_grasping/evaluation_performance.py": {
+    "historical_sha256": "ba7e4455cf05d5c505e03cd302f4889b79b5f43fa53eb01100645e9d8ac53c25",
+    "current_sha256": "cadc7c493aeb0f7e32f0ee783f9e3f6919acfe4e994aa5ba12697318f7f31a2c",
+    "reverse_hunks": [
+      {
+        "current": "\"\"\"\n\nfrom contextlib import contextmanager\nfrom functools import wraps\nfrom time import perf_counter\n\nimport torch\n",
+        "historical": "\"\"\"\n\nfrom contextlib import contextmanager\nfrom time import perf_counter\n\nimport torch\n"
+      },
+      {
+        "current": "    if not base.cfg.evaluation:\n        raise ValueError(\"Evaluation optimizations require an evaluation environment\")\n    base._batch_evaluation_results = bool(enabled)\n    base._evaluation_optimizations = bool(enabled)\n    cached_sensors = []\n    for name in SENSORS:\n        sensor = getattr(base, f\"gsmini_{name}\", None)\n",
+        "historical": "    if not base.cfg.evaluation:\n        raise ValueError(\"Evaluation optimizations require an evaluation environment\")\n    base._batch_evaluation_results = bool(enabled)\n    cached_sensors = []\n    for name in SENSORS:\n        sensor = getattr(base, f\"gsmini_{name}\", None)\n"
+      },
+      {
+        "current": "            if enabled:\n                cached_sensors.append(name)\n    return dict(enabled=bool(enabled), batched_terminal_snapshots=bool(enabled),\n                skip_identity_rgb_resize=bool(enabled),\n                taxim_cached_sensors=cached_sensors,\n                unchanged=\"schedule, lane assignment, physics, rendering, sensor frequency, policy RNG and inputs\")\n\n",
+        "historical": "            if enabled:\n                cached_sensors.append(name)\n    return dict(enabled=bool(enabled), batched_terminal_snapshots=bool(enabled),\n                taxim_cached_sensors=cached_sensors,\n                unchanged=\"schedule, lane assignment, physics, rendering, sensor frequency, policy RNG and inputs\")\n\n"
+      },
+      {
+        "current": "        self.device = torch.device(device)\n        self.detailed = detailed\n        self.stages = {}\n        self._original_methods = []\n        self._sync()\n        self.started = perf_counter()\n\n",
+        "historical": "        self.device = torch.device(device)\n        self.detailed = detailed\n        self.stages = {}\n        self._sync()\n        self.started = perf_counter()\n\n"
+      },
+      {
+        "current": "            entry[\"seconds\"] += perf_counter() - started\n            entry[\"calls\"] += 1\n\n    def instrument(self, base):\n        \"\"\"Install inclusive, diagnostic-only timers; ordinary runs are untouched.\"\"\"\n        if not self.detailed:\n            return\n\n        def attach(owner, method, stage):\n            if not hasattr(owner, method):\n                return\n            original = getattr(owner, method)\n            had_own = method in owner.__dict__\n\n            @wraps(original)\n            def measured(*args, **kwargs):\n                with self.stage(stage):\n                    return original(*args, **kwargs)\n\n            self._original_methods.append((owner, method, original, had_own))\n            setattr(owner, method, measured)\n\n        for method in (\"step\", \"render\", \"forward\"):\n            attach(base.sim, method, \"simulation/\" + method)\n        for method in (\"_apply_action\", \"_get_rewards\", \"_reset_idx\", \"_get_observations\"):\n            attach(base, method, \"environment/\" + method.removeprefix(\"_\"))\n        attach(base.encoders, \"forward\", \"perception/encoders\")\n        for name in SENSORS:\n            sensor = getattr(base, f\"gsmini_{name}\", None)\n            simulator = getattr(sensor, \"optical_simulator\", None)\n            if simulator is not None:\n                attach(simulator, \"optical_simulation\", \"perception/taxim_update\")\n                attach(simulator, \"reset_optical_simulation\", \"perception/taxim_reset\")\n\n    def close(self):\n        for owner, method, original, had_own in reversed(self._original_methods):\n            if had_own:\n                setattr(owner, method, original)\n            else:\n                delattr(owner, method)\n        self._original_methods.clear()\n\n    def finish(self, vector_steps, rows, num_envs):\n        self._sync()\n        elapsed = perf_counter() - self.started\n",
+        "historical": "            entry[\"seconds\"] += perf_counter() - started\n            entry[\"calls\"] += 1\n\n    def finish(self, vector_steps, rows, num_envs):\n        self._sync()\n        elapsed = perf_counter() - self.started\n"
+      },
+      {
+        "current": "                    completed_trial_steps=trial_steps,\n                    useful_lane_fraction=trial_steps / (vector_steps * num_envs) if vector_steps else None,\n                    synchronized_stage_timing=self.detailed, stages=self.stages,\n                    stage_accounting=\"inclusive; nested stages overlap and must not be summed\",\n                    scope=\"post-warmup evaluation loop; excludes startup and final aggregation\")\n",
+        "historical": "                    completed_trial_steps=trial_steps,\n                    useful_lane_fraction=trial_steps / (vector_steps * num_envs) if vector_steps else None,\n                    synchronized_stage_timing=self.detailed, stages=self.stages,\n                    scope=\"post-warmup evaluation loop; excludes startup and final aggregation\")\n"
+      }
+    ]
+  }
+}

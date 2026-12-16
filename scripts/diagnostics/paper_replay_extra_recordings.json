@@ -1,0 +1,18 @@
+{
+  "target_task_id": "TacEx-Paper-VTP-Downsample32-Drawer-Occlusion-Cuboid-v3",
+  "target_checkpoint_sha256": "25e98f70a1629f2c092ac8b2d52bd82a0333067aa1e5f4a6b40de00cd863d79f",
+  "recordings": [
+    {
+      "label": "VTPConcat",
+      "grid_index": 102,
+      "round_index": 0,
+      "run": "logs/paper_grasping/evaluation/TacEx-Paper-VTPConcat-Downsample32-Drawer-Occlusion-Cuboid-v3/2026-11-16_12-58-48_564276",
+      "task_id": "TacEx-Paper-VTPConcat-Downsample32-Drawer-Occlusion-Cuboid-v3",
+      "scene_hash": "835f2c29a7c2ca2ce93e4e539c61a9d7250f524293fe44e1ecf52b9afda37867",
+      "checkpoint_sha256": "965a94403048848d0063abf35f83a9f30030c8f3098380d887078099b812fd59",
+      "summary.json_sha256": "97012c0f278e512be5bd3428068c0a6dae53d47c4b7dc72fada105e0763d04a8",
+      "trials.csv_sha256": "be7589b15a814393d4636198253880449c3c6c2d85e2f7647f298e3d1a62eb0e",
+      "schedule.json_sha256": "969fc70fc999760926365b64c917257ddcf797cc3d033207d3361eb371b3b4de"
+    }
+  ]
+}

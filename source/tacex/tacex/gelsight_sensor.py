@@ -181,7 +181,9 @@ class GelSightSensor(SensorBase):
         # simulate optical/marker output, but without indentation
         if (self.optical_simulator is not None) and ("tactile_rgb" in self._data.output):
             self.optical_simulator.reset(env_ids)
-            optical_output = self.optical_simulator.optical_simulation()
+            reset_output = getattr(self.optical_simulator, "reset_optical_simulation", None)
+            optical_output = (reset_output(env_ids) if reset_output is not None
+                              else self.optical_simulator.optical_simulation())
             self._data.output["tactile_rgb"][env_ids] = optical_output[env_ids]
 
         if (self.marker_motion_simulator is not None) and ("marker_motion" in self._data.output):

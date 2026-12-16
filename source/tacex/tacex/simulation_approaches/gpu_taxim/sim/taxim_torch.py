@@ -44,6 +44,16 @@ def fast_conv2d(input: torch.Tensor, kernel: torch.Tensor) -> torch.Tensor:
     return output
 
 
+@torch.jit.script
+def fast_conv2d_cached(input: torch.Tensor, kernel_ft: torch.Tensor,
+                       kernel_height: int, kernel_width: int) -> torch.Tensor:
+    """Same FFT convolution, reusing only the invariant kernel transform."""
+    input_ft = torch.fft.fft2(input)
+    output_ft = input_ft * torch.conj(kernel_ft)
+    return torch.real(torch.fft.ifft2(output_ft))[
+        ..., : input.shape[-2] - (kernel_height - 1), : input.shape[-1] - (kernel_width - 1)]
+
+
 class TaximTorch(torch.nn.Module, TaximImpl[torch.Tensor, torch.device]):
     __constants__ = ["_device", "_shadow_depth_0", "_gel_map_shift"]
 
@@ -233,6 +243,9 @@ class TaximTorch(torch.nn.Module, TaximImpl[torch.Tensor, torch.device]):
         height, width = shape
 
         deformed_gel, contact_mask = self.__compute_gel_pad_deformation(height_map)
+        # Collection only: retain the exact [N,H,W] mask used for this optical render.
+        if getattr(self, "capture_contact_mask", False):
+            self.contact_mask = contact_mask.detach()
 
         # generate gradients of the height map
         deformed_gel_px = deformed_gel / self.sensor_params.pixmm
@@ -378,9 +391,12 @@ class TaximTorch(torch.nn.Module, TaximImpl[torch.Tensor, torch.device]):
         kernel2d = torch.mm(kernel1d_y[:, None], kernel1d_x[None, :])
         return kernel2d
 
-    @classmethod
+    def enable_invariant_cache(self, enabled=True):
+        # Per-instance, bounded and explicitly disabled outside evaluation.
+        self._evaluation_blur_cache = {} if enabled else None
+
     def __gaussian_blur(
-        cls,
+        self,
         img: torch.Tensor,
         sigma: float,
         kernel_size: int | None = None,
@@ -401,14 +417,31 @@ class TaximTorch(torch.nn.Module, TaximImpl[torch.Tensor, torch.device]):
                 np.round(np.sqrt(-2 * np.log(eps * np.sqrt(2 * np.pi) * sigma_np)) * sigma_np).astype(np.int_) // 2 * 2
                 + 1
             ).tolist()
-        kernel = cls.__get_gaussian_kernel2d(
+        cache = getattr(self, "_evaluation_blur_cache", None)
+        p = (np.array(kernel_size) - 1) // 2
+        if cache is not None:
+            key = (tuple(np.asarray(sigma).reshape(-1)), tuple(kernel_size),
+                   tuple(img.shape[-2:]), img.dtype, img.device)
+            if key in cache:
+                kernel_ft = cache[key]
+                img_padded = torch.nn.functional.pad(img, (p[0], p[0], p[1], p[1]), mode="reflect")
+                return fast_conv2d_cached(img_padded, kernel_ft, kernel_size[1], kernel_size[0])
+        kernel = self.__get_gaussian_kernel2d(
             sigma,
             kernel_size,
             dtype=torch.float,
             device=img.device,
         )
-        p = (np.array(kernel_size) - 1) // 2
         img_padded = torch.nn.functional.pad(img, (p[0], p[0], p[1], p[1]), mode="reflect")
+        if cache is not None:
+            kernel_padded = torch.nn.functional.pad(kernel, (
+                0, img_padded.shape[-1] - kernel.shape[-1],
+                0, img_padded.shape[-2] - kernel.shape[-2]), mode="constant", value=0.0)
+            kernel_ft = torch.fft.fft2(kernel_padded[None])
+            if len(cache) >= 32:
+                cache.pop(next(iter(cache)))
+            cache[key] = kernel_ft
+            return fast_conv2d_cached(img_padded, kernel_ft, kernel_size[1], kernel_size[0])
         return fast_conv2d(img_padded, kernel)
 
     def __process_initial_frame(self, f0: torch.Tensor):

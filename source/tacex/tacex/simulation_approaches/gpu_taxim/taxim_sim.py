@@ -77,6 +77,39 @@ class TaximSimulator(GelSightSimulator):
         # if camera resolution is different than the tactile RGB res, scale img
         self.img_res = self.cfg.tactile_img_res
 
+    def enable_evaluation_cache(self, enabled=True):
+        """Opt in only for fixed-calibration evaluation; training keeps the old path."""
+        self._cache_reset_output = bool(enabled)
+        self._reset_rgb_cache = None
+        self._taxim.enable_invariant_cache(enabled)
+
+    def reset_optical_simulation(self, env_ids):
+        """Reuse the exact zero-height/zero-indentation image after sensor reset.
+
+        Taxim operates independently on each [H,W] image with shared calibration.
+        Populate from a real full-batch reset render, retaining its FFT shape and
+        numerical path. Other lanes' height/depth inputs have not changed during
+        reset; their already computed RGB remains valid until the normal update.
+        """
+        if not getattr(self, "_cache_reset_output", False):
+            return self.optical_simulation()
+        if len(env_ids) == 0:
+            return self.tactile_rgb_img
+        if self._reset_rgb_cache is None:
+            output = self.optical_simulation()
+            self._reset_rgb_cache = output[env_ids[:1]].clone()  # [1,H,W,3]
+        else:
+            self.tactile_rgb_img[env_ids] = self._reset_rgb_cache
+        return self.tactile_rgb_img
+
+    def enable_contact_capture(self, enabled=True):
+        self._taxim.capture_contact_mask = enabled
+        self._taxim.contact_mask = None
+
+    @property
+    def contact_mask(self):
+        return self._taxim.contact_mask
+
     def optical_simulation(self):
         """Returns simulation output of Taxim optical simulation.
 
